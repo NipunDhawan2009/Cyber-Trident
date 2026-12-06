@@ -231,7 +231,7 @@ class Transcriber:
             # 4. VoiceCheck Integration
             import sys
             sys.path.append(str(Path(__file__).parent.parent))
-            from claude.voicecheck import extract_all, load_profile, compute_score, MODELS, PROFILES_DIR
+            from biometrics.voicecheck import extract_all, load_profile, compute_score, MODELS, PROFILES_DIR
             
             known_profiles = {}
             if PROFILES_DIR.exists():

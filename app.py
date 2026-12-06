@@ -21,6 +21,7 @@ from config import (
     APP_TAGLINE,
     APP_VERSION,
     RISK_COLORS,
+    SPEAKER_PROFILES_DIR,
     SUPPORTED_FORMATS,
 )
 from core.hackclub_client import get_hackclub_status
@@ -97,10 +98,9 @@ def _write_export_file(filename: str, content: str) -> str:
 
 def _list_speaker_profiles() -> List[str]:
     """List enrolled speaker profile names."""
-    profiles_dir = Path.home() / ".voicecheck" / "profiles"
-    if not profiles_dir.exists():
+    if not SPEAKER_PROFILES_DIR.exists():
         return []
-    return sorted([p.stem for p in profiles_dir.glob("*.json")])
+    return sorted([p.stem for p in SPEAKER_PROFILES_DIR.glob("*.json")])
 
 
 def _risk_badge_class(risk_level: str) -> str:
@@ -762,7 +762,7 @@ def run_audio_analysis(
         # Dual-Layer Biometric Check
         if use_biometric_layer and selected_profile:
             try:
-                from claude.voicecheck import MODELS, compute_score, extract_all, load_profile
+                from biometrics.voicecheck import MODELS, compute_score, extract_all, load_profile
 
                 vc_profile = load_profile(selected_profile)
                 test_feats = extract_all(waveform, spinner=False)
@@ -860,7 +860,7 @@ def run_audio_analysis(
             speaker_html = "<div class='minimal-card' style='color:#A1A1AA;'>No speaker profiles enrolled. Go to Speaker Profiles to enroll speakers first.</div>"
         else:
             try:
-                from claude.voicecheck import MODELS, compute_score, extract_all, load_profile
+                from biometrics.voicecheck import MODELS, compute_score, extract_all, load_profile
                 from core.visualizer import plot_speaker_scores
 
                 test_feats = extract_all(waveform, spinner=False)
@@ -1231,7 +1231,7 @@ def enroll_speaker_profile(speaker_name: str, files: Optional[List[str]]):
         return "<div class='minimal-card' style='color:#F59E0B;'>Upload at least one audio sample.</div>"
 
     try:
-        from claude.voicecheck import MODELS, extract_all, save_profile
+        from biometrics.voicecheck import MODELS, extract_all, save_profile
         from core.audio_processor import load_audio
 
         feature_bank = {k: [] for k in MODELS}
@@ -1274,7 +1274,7 @@ def enroll_speaker_profile(speaker_name: str, files: Optional[List[str]]):
 
 
 def list_profiles_ui():
-    from claude.voicecheck import PROFILES_DIR
+    from biometrics.voicecheck import PROFILES_DIR
 
     profiles = sorted(PROFILES_DIR.glob("*.json")) if PROFILES_DIR.exists() else []
     names = [p.stem for p in profiles]
@@ -1320,7 +1320,7 @@ def list_profiles_ui():
 
 
 def delete_speaker_profile(profile_name: Optional[str]):
-    from claude.voicecheck import PROFILES_DIR
+    from biometrics.voicecheck import PROFILES_DIR
 
     if not profile_name:
         cards_html, dd1, dd2 = list_profiles_ui()
@@ -1341,7 +1341,7 @@ def test_speaker_match(test_audio_path: Optional[str], threshold: float) -> Tupl
     if not test_audio_path:
         return "<div class='minimal-card' style='color:#F59E0B;'>Upload a test audio file first.</div>", ""
 
-    from claude.voicecheck import MODELS, PROFILES_DIR, compute_score, extract_all, load_profile
+    from biometrics.voicecheck import MODELS, PROFILES_DIR, compute_score, extract_all, load_profile
     from core.audio_processor import load_audio
 
     profiles = sorted([p.stem for p in PROFILES_DIR.glob("*.json")]) if PROFILES_DIR.exists() else []

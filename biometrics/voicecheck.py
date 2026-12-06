@@ -41,7 +41,10 @@ from scipy.spatial.distance import cosine as cosine_dist
 warnings.filterwarnings("ignore")
 
 # ── paths ──────────────────────────────────────────────────────────────────
-PROFILES_DIR = Path.home() / ".voicecheck" / "profiles"
+try:
+    from config import SPEAKER_PROFILES_DIR as PROFILES_DIR
+except ImportError:
+    PROFILES_DIR = Path(__file__).resolve().parent.parent / "data" / "speaker_profiles"
 PROFILES_DIR.mkdir(parents=True, exist_ok=True)
 SR = 16000          # internal sample-rate
 
