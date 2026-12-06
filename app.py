@@ -16,6 +16,20 @@ import gradio as gr
 import numpy as np
 from PIL import Image
 
+try:
+    import spaces
+except ImportError:
+    spaces = None
+
+
+def _spaces_gpu(duration: int = 120):
+    """Register a Gradio handler with @spaces.GPU when running on HF Spaces ZeroGPU."""
+    def decorator(fn):
+        if spaces is not None and hasattr(spaces, "GPU"):
+            return spaces.GPU(duration=duration)(fn)
+        return fn
+    return decorator
+
 from config import (
     APP_NAME,
     APP_TAGLINE,
@@ -613,6 +627,7 @@ def preview_uploaded_audio(audio_path: Optional[str]):
     return info_html, viz_iframe, fig_spec, fig_wave
 
 
+@_spaces_gpu(duration=180)
 def run_audio_analysis(
     audio_path: Optional[str],
     run_detection: bool,
@@ -1106,6 +1121,7 @@ def run_audio_analysis(
 # Analyze Image Tab Logic
 # ──────────────────────────────────────────────
 
+@_spaces_gpu(duration=120)
 def run_image_analysis(image_path: Optional[str]) -> Tuple[str, str]:
     if not image_path:
         return (
@@ -1464,6 +1480,7 @@ def test_speaker_match(test_audio_path: Optional[str], threshold: float) -> Tupl
 # Transcription Tab Logic
 # ──────────────────────────────────────────────
 
+@_spaces_gpu(duration=180)
 def run_standalone_transcription(
     audio_path: Optional[str],
     language: str,
@@ -1838,6 +1855,10 @@ def build_app() -> gr.Blocks:
         blocks_kwargs["css"] = CUSTOM_CSS
 
     with gr.Blocks(**blocks_kwargs) as demo:
+        if "theme" not in blocks_params:
+            demo._deprecated_theme = MINIMAL_BLACK_THEME
+        if "css" not in blocks_params:
+            demo._deprecated_css = CUSTOM_CSS
         gr.HTML(f"""
         <div class="app-header">
             <div>
