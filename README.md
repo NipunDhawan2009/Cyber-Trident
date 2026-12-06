@@ -5,37 +5,147 @@ app_file: app.py
 python_version: "3.12"
 ---
 
-# Cyber Trident: Multimodal AI Forensics & Security Analysis Platform
+# Cyber Trident
 
-## 1. Overview
-Cyber Trident is an AI forensics and threat analysis platform designed to detect synthetic media (audio and image), biometric spoofing, and social engineering attacks in audio and chat communications.
+**Multimodal AI Forensics, Biometric Voice Verification, and Zero-Trust Threat Auditing Platform**
 
-## 2. Core Objectives
-- **Detect Multimodal Deepfakes:** Identify artificially generated audio and manipulated images created by generative AI systems.
-- **Biometric Identity Authentication:** Verify known speakers using multi-dimensional acoustic profiling across 12 vocal tract and spectral feature channels.
-- **Zero-Trust Communication Auditing:** Automatically transcribe audio and extract text from chat screenshots, auditing communication logs for PII exposure, pretexting, and social engineering.
-- **Actionable Forensic Reporting:** Generate structured forensic reports, visual anomaly charts, and exportable JSON, Markdown, TXT, and SRT summaries.
+Cyber Trident is an end-to-end defensive cybersecurity suite built to detect synthetic audio deepfakes, AI-generated images, biometric voice cloning, and social engineering attacks across voice and chat communications. Engineered with a distraction-free, minimal monochrome interface in Gradio, it combines multi-engine signal processing, deep learning, 12-channel vocal tract biometrics, and automated security auditing into a unified investigative workspace.
 
-## 3. Key Capabilities & Features
+---
 
-### 3.1. Multimodal Deepfake Detection
-- **Audio Analysis Pipeline:** Deploys an ensemble of statistical forensics, classical pattern classification, temporal neural sequence modeling, and audio transformer evaluation to detect unnatural spectral flatness, high-frequency gaps, and temporal irregularities in speech.
-- **Vision Image Analysis:** Scans image files using dual vision forensics classifiers to detect synthetic artifacts and anomalous noise profiles.
-- **Digital Provenance:** Inspects image EXIF data, PNG headers, and raw binary manifests for embedded cryptographic watermarks and provenance metadata.
+## Why Cyber Trident
 
-### 3.2. Biometric Speaker Verification & Diarization
-- **Dual-Layer Verification:** Evaluates 12 distinct acoustic and embedding features to score the authenticity and identity of a speaker against enrolled profiles.
-- **Speaker Diarization:** Clusters multi-speaker speech segments and cross-references them against enrolled biometric profiles.
+Generative AI has lowered the cost of realistic voice cloning, synthetic imagery, and targeted pretexting attacks to near zero. Single-metric detectors fail easily against modern vocoders and diffusion pipelines, and cloud-only tools violate data privacy for sensitive investigations.
 
-### 3.3. Security Auditing Backends
-- **Local Security Auditor:** Runs offline speech-to-text, OCR, and local inference on your machine.
-- **Hack Club AI API (Hugging Face Spaces):** Optional cloud auditing via `https://ai.hackclub.com/proxy/v1` using Hugging Face Spaces Secrets.
+Cyber Trident solves this with **defense-in-depth**:
 
-## 4. Hugging Face Spaces Secrets
-When deploying on Hugging Face Spaces, configure the following secret under **Space Settings -> Secrets** (the secret is only read inside the Hugging Face Spaces runtime and is never loaded locally):
-- `HACKCLUB_AI_API_KEY`: Your Hack Club AI API key (`sk-hc-v1-...`).
+1. **No Single Point of Failure:** Audio verification fuses statistical signal forensics, classical pattern classification, a multi-branch temporal neural network, and an audio transformer alongside a 12-channel biometric consensus engine.
+2. **Explainable Forensic Evidence:** Every verdict is backed by interactive anomaly radar charts, per-dimension evidence breakdowns, Mel spectrograms, and cepstral heatmaps rather than an opaque binary label.
+3. **Zero-Trust Privacy First:** Core detection, transcription, diarization, OCR, and local security auditing run on-device, with optional cloud auditing gated exclusively to Hugging Face Spaces Secrets.
+4. **Actionable Audit Trail:** Every analysis persists to a local SQLite forensic ledger and exports structured JSON, Markdown security reports, plain-text logs, and timestamped SRT subtitles.
 
-## 5. Running Locally
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    A["Media Input<br/>(Audio / Image / Chat Screenshot)"] --> B["Preprocessing & Quality Gate<br/>(SNR, Clipping, Silence, EXIF)"]
+    B --> C1["Audio Forensics<br/>(4 Detection Engines)"]
+    B --> C2["12-Channel Voice Biometrics<br/>(Enrollment & Dual Verification)"]
+    B --> C3["Vision & Provenance<br/>(Dual Classifiers + Header Scan)"]
+    B --> C4["ASR, Diarization & OCR<br/>(Timestamped Extraction)"]
+    C1 --> D["Explainable Forensics UI<br/>(Radar, Spectrogram, Breakdown)"]
+    C2 --> D
+    C3 --> D
+    C4 --> E["Security Threat Auditor<br/>(Local Auditor / Hack Club AI API)"]
+    D --> F["SQLite Audit Ledger & Exports<br/>(JSON / MD / TXT / SRT)"]
+    E --> F
+```
+
+---
+
+## Core Capabilities
+
+### 1. Multi-Engine Audio Deepfake Detection
+Evaluates uploaded or recorded audio across four independent engines (`core/deepfake_detector.py`):
+- **Engine 1 — Statistical Forensics (`models/heuristic_detector.py`):** Evaluates 13 acoustic dimensions without requiring training data, including higher-order MFCC variance, spectral flatness CV, high-frequency energy ratio above 8 kHz, inter-onset temporal consistency, pause regularity, harmonic contrast, MFCC delta dynamics, spectral bandwidth spread, CQT structural complexity, Log Power Spectrum (LPS) high-frequency depletion, spectral truncation cutoffs, pitch derivative micro-tremor smoothness, and STFT phase coherence.
+- **Engine 2 — Pattern Classifier (`models/svm_detector.py`):** Calibrated classical ML classifier operating on 7-statistic MFCC summary vectors (`mean`, `std`, `skew`, `kurtosis`, `median`, `min`, `max`).
+- **Engine 3 — Temporal Neural Network (`models/cnn_lstm.py`):** Multi-branch architecture processing parallel MFCC, Mel spectrogram, and Constant-Q Transform (CQT) representations through convolutional blocks fused into a bidirectional LSTM sequence head.
+- **Engine 4 — Audio Transformer:** Neural audio sequence classifier providing high-confidence probability scoring.
+
+### 2. 12-Channel Biometric Speaker Verification & Clone Defense
+Implemented in `biometrics/voicecheck.py`, speakers can be enrolled from one or more genuine reference recordings into centroid-normalized profiles stored in `data/speaker_profiles/`. Verification runs **dual-layer consensus**:
+- Evaluates 12 complementary biometric and acoustic channels: dual embedding similarity (centroid and max-similarity), cepstral delta-delta statistics, log filter-bank energies, spectral sub-band centroids, pitch naturalness, formant trajectories (F1–F3), constant-Q cepstral coefficients (CQCC), spectral statistics, STFT group-delay phase coherence, harmonics-to-noise ratio with jitter/shimmer, and LPC residual energy ratio.
+- Requires both a weighted ensemble score above threshold and majority consensus across channels, surfacing voice-cloning attempts even when a single speaker-embedding score appears plausible.
+
+### 3. Image Forensics & Provenance Scanning
+Implemented in `core/image_detector.py`:
+- Runs dual vision forensics classifiers to detect synthetic generation artifacts.
+- Performs a **Metadata & Provenance Scanner** pass inspecting EXIF tags, EXIF IFD blocks, PNG text chunks, and raw binary file headers for embedded provenance manifests and watermark traces.
+
+### 4. Diarized Transcription & Automated Security Auditing
+Implemented in `core/transcriber.py`, `core/llm_analyzer.py`, `core/vision_analyzer.py`, and `core/hackclub_client.py`:
+- **Audio Transcription & Diarization:** Extracts speech-to-text, aligns word timestamps to speaker turns, and cross-references speaker audio chunks against enrolled biometric profiles. Exports `.txt` and `.srt` transcripts.
+- **Chat Screenshot OCR & Visual Auditing:** Extracts text from uploaded chat screenshots and evaluates both visual layout and extracted text for phishing links, authority spoofing, urgency manipulation, pretexting, and PII/credential leaks.
+- **Selectable Audit Backends:** Switch seamlessly between the **Local Security Auditor** (air-gapped) and the **Hack Club AI API** (`https://ai.hackclub.com/proxy/v1`), which automatically reads `HACKCLUB_AI_API_KEY` exclusively when deployed in Hugging Face Spaces.
+
+### 5. Minimal Monochrome Forensic Interface & Interactive Charts
+Designed in `app.py`, `core/visualizer.py`, and `core/html_visualizer.py`:
+- **Minimal Black Theme (`#000000` / `#0A0A0A`):** High-contrast, distraction-free Gradio interface engineered for clarity during forensic review.
+- **Interactive Acoustic Diagnostics:** Real-time Web Audio API frequency and particle visualizer alongside Plotly waveforms, Mel spectrograms, MFCC heatmaps, anomaly radar charts, horizontal feature breakdowns, and speaker similarity plots.
+- **Persistent Forensic History (`database/db.py`):** SQLite ledger tracking all audio, image, and chat audits with risk-level filtering, aggregate statistics, and one-click JSON export.
+
+---
+
+## Project Structure
+
+```text
+.
+├── app.py                        # Gradio application, minimal black theme, and UI workflows
+├── config.py                     # Central configuration, thresholds, paths, and HF Spaces secret gating
+├── requirements.txt              # Python dependencies (pinned numpy<2.0.0 & numba compatibility)
+├── biometrics/
+│   ├── __init__.py
+│   └── voicecheck.py             # 12-channel biometric enrollment & dual-layer verification engine
+├── core/
+│   ├── audio_processor.py        # Audio decoding, resampling, SNR estimation, and quality checks
+│   ├── deepfake_detector.py      # 4-engine audio detection orchestrator
+│   ├── feature_extractor.py      # MFCC, Mel, CQT, LPS, spectral, pitch, and phase extraction
+│   ├── hackclub_client.py        # Hack Club AI API client (HF Spaces secret-gated)
+│   ├── html_visualizer.py        # Interactive Web Audio API canvas visualizer
+│   ├── image_detector.py         # Dual vision classifiers and EXIF/PNG/binary provenance scanner
+│   ├── llm_analyzer.py           # Transcript security threat auditor
+│   ├── transcriber.py            # ASR transcription, diarization alignment, and SRT/TXT export
+│   ├── vision_analyzer.py        # OCR + multimodal chat screenshot security auditor
+│   └── visualizer.py             # Plotly forensic charts (radar, breakdown, spectrograms, waveforms)
+├── database/
+│   └── db.py                     # SQLite persistence layer for analysis history & aggregate stats
+├── models/
+│   ├── cnn_lstm.py               # Multi-branch CNN-BiLSTM deepfake detector
+│   ├── heuristic_detector.py     # 13-dimension acoustic statistical forensic analyzer
+│   ├── svm_detector.py           # Calibrated SVM / Gradient Boosting classifier
+│   └── weights/                  # Pre-trained neural network weights
+└── train/
+    └── train_detector.py         # Training pipeline for classical ML and CNN-BiLSTM detectors
+```
+
+---
+
+## Quick Start (Local)
+
+1. **Create and activate the Python 3.12 virtual environment** (ensuring `numpy<2.0.0` compatibility for `numba` and `librosa`):
+   ```bash
+   python -m venv .venv
+   # Windows
+   .venv\Scripts\activate
+   # Linux / macOS
+   source .venv/bin/activate
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Launch the Gradio application:**
+   ```bash
+   python app.py
+   ```
+
+---
+
+## Hugging Face Spaces Deployment & Secrets
+
+Cyber Trident includes Hugging Face Spaces metadata and gated cloud auditing via the Hack Club AI API (`https://ai.hackclub.com/proxy/v1`):
+- In your Space, open **Settings -> Secrets** and add `HACKCLUB_AI_API_KEY`.
+- In `config.py`, `get_hf_space_secret()` verifies the Hugging Face Spaces runtime (`SPACE_ID`, `SPACE_HOST`, or `HF_SPACE_ID`) before reading `HACKCLUB_AI_API_KEY`, ensuring Space credentials are never loaded outside Hugging Face Spaces.
+
+---
+
+## Training Custom Audio Detectors
+
+To train the classical pattern classifier or the multi-branch temporal neural network on your own labeled dataset (`real/` and `fake/` subdirectories):
 ```bash
-.venv\Scripts\python.exe app.py
+python train/train_detector.py --dataset_dir path/to/dataset --model both
 ```
