@@ -131,7 +131,7 @@ def get_hf_space_secret(name: str, default: str = "") -> str:
 
 
 HACKCLUB_AI_BASE_URL = "https://ai.hackclub.com/proxy/v1"
-HACKCLUB_AI_DEFAULT_MODEL = "google/gemini-2.5-flash"
+HACKCLUB_AI_DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017"
 
 
 # ──────────────────────────────────────────────
